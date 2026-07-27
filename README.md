@@ -1,4 +1,5 @@
 
+
 # 🚀 AI Career Mentor
 
 AI Career Mentor is an intelligent web application designed to empower students and job seekers in their career journey. The platform provides tools for ATS resume analysis, AI-powered mock interview preparation, and customized career roadmaps.

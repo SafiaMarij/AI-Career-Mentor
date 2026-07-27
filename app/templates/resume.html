@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Resume Analyzer | AI Career Mentor</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+</head>
+
+
+<body>
+
+
+<nav>
+
+<h2>🚀 AI Career Mentor</h2>
+
+<ul>
+<li><a href="/dashboard">Dashboard</a></li>
+<li><a href="/resume">Resume</a></li>
+<li><a href="/interview">Interview</a></li>
+<li><a href="/roadmap">Roadmap</a></li>
+</ul>
+
+</nav>
+
+
+
+<section class="resume-page">
+
+
+<h1>📄 Resume Analyzer</h1>
+
+<p>Upload your resume and let AI analyze it.</p>
+
+
+
+<input type="file" id="resumeFile" accept=".pdf">
+
+<br><br>
+
+
+<button id="uploadBtn">
+Upload Resume
+</button>
+
+
+
+<div id="resume-result" class="result-box">
+
+<h3>AI Analysis</h3>
+
+<p>Your result will appear here.</p>
+
+</div>
+
+
+</section>
+
+
+
+
+<script>
+
+
+let resumeID = null;
+
+
+
+// Upload Resume
+
+document.getElementById("uploadBtn")
+.addEventListener("click", async function(){
+
+
+const fileInput = document.getElementById("resumeFile");
+
+
+if(fileInput.files.length === 0){
+
+alert("Please select a PDF file");
+
+return;
+
+}
+
+
+
+const formData = new FormData();
+
+formData.append("file", fileInput.files[0]);
+
+
+
+try{
+
+
+this.disabled = true;
+
+this.innerText = "Uploading...";
+
+
+
+const response = await fetch("/api/upload-resume",{
+
+method:"POST",
+
+credentials:"include",
+
+body:formData
+
+});
+
+
+
+const data = await response.json();
+
+
+
+if(data.status==="success"){
+
+
+resumeID = data.resume.id;
+
+
+
+document.getElementById("resume-result").innerHTML = `
+
+<h3>Resume Uploaded Successfully ✅</h3>
+
+<p><b>File:</b> ${data.resume.filename}</p>
+
+<p><b>Characters:</b> ${data.resume.character_count}</p>
+
+
+<br>
+
+<button id="analyzeBtn">
+Analyze With AI 🤖
+</button>
+
+
+`;
+
+
+
+// create analyze button after upload
+
+document.getElementById("analyzeBtn")
+.addEventListener("click", analyzeResume);
+
+
+
+}
+
+else{
+
+
+alert(data.message);
+
+
+}
+
+
+
+}
+catch(error){
+
+alert("Server connection error");
+
+}
+
+
+
+this.disabled=false;
+
+this.innerText="Upload Resume";
+
+
+});
+
+
+
+
+
+
+// Analyze Resume Function
+
+
+async function analyzeResume(){
+
+
+const btn = document.getElementById("analyzeBtn");
+
+
+btn.disabled=true;
+
+btn.innerText="Analyzing... Please wait 🤖";
+
+
+
+try{
+
+
+const response = await fetch(
+"/api/analyze-resume/" + resumeID,
+{
+
+method:"POST",
+
+credentials:"include"
+
+}
+
+);
+
+
+
+const data = await response.json();
+
+
+
+if(data.status==="success"){
+
+
+const analysis=data.analysis;
+
+
+
+document.getElementById("resume-result").innerHTML = `
+
+
+<h2>
+📊 ATS Score: ${analysis.ats_score}%
+</h2>
+
+
+<h3>✅ Key Strengths</h3>
+
+<ul>
+
+${analysis.key_strengths
+.map(item=>`<li>${item}</li>`)
+.join("")}
+
+</ul>
+
+
+
+<h3>⚠ Areas For Improvement</h3>
+
+<ul>
+
+${analysis.areas_for_improvement
+.map(item=>`<li>${item}</li>`)
+.join("")}
+
+</ul>
+
+
+
+
+<h3>🔑 Missing Keywords</h3>
+
+<ul>
+
+${analysis.missing_keywords
+.map(item=>`<li>${item}</li>`)
+.join("")}
+
+</ul>
+
+
+
+<h3>📝 Summary Feedback</h3>
+
+<p>
+
+${analysis.summary_feedback}
+
+</p>
+
+
+`;
+
+
+
+}
+
+else{
+
+
+document.getElementById("resume-result").innerHTML = `
+
+<h3>❌ Error</h3>
+
+<p>${data.message || data.error}</p>
+
+`;
+
+
+
+btn.disabled=false;
+
+btn.innerText="Analyze With AI 🤖";
+
+
+}
+
+
+
+}
+
+catch(error){
+
+
+alert("AI server error");
+
+
+btn.disabled=false;
+
+btn.innerText="Analyze With AI 🤖";
+
+
+}
+
+
+}
+
+
+
+</script>
+
+
+</body>
+
+</html>

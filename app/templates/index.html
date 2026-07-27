@@ -9,7 +9,7 @@
 
 <title>AI Career Mentor</title>
 
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 
@@ -31,9 +31,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
 <header>
 
 <nav>
-
-<img src="images/AI.png" class="logo">
-
+<img src="{{ url_for('static', filename='images/AI.png') }}">
 <ul>
 
 <li><a href="#">Home</a></li>
@@ -43,7 +41,9 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
 <li><a href="#how">How it Works</a></li>
 
 <li><a href="#contact">Contact</a></li>
+<li><a href="{{ url_for('main.login_page') }}">Login</a></li>
 
+<li><a href="{{ url_for('main.register_page') }}">Register</a></li>
 </ul>
 
 </nav>
@@ -68,9 +68,23 @@ and unlock your dream job with the power of AI.
 </p>
     </p>
    <div class="hero-buttons">
-  <a href="login.html">
+
+  <a href="{{ url_for('main.register_page') }}">
     <button>Get Started</button>
   </a>
+
+  <a href="{{ url_for('main.login_page') }}">
+    <button class="secondary-btn">
+      Login
+    </button>
+  </a>
+
+  <button class="secondary-btn" onclick="document.getElementById('learnMoreModal').showModal()">
+    Learn More
+  </button>
+
+</div>
+    
   <!-- Open modal when clicked -->
   <button class="secondary-btn" onclick="document.getElementById('learnMoreModal').showModal()">
     Learn More
@@ -110,12 +124,12 @@ and unlock your dream job with the power of AI.
   </div>
 
   <div class="hero-image">
-    <img src="images/robort.png" alt="AI Robot">
+   <img src="{{ url_for('static', filename='images/robort.png') }}">
   </div>
 </section>
 
 
-<!-- ================= FEATURES ================= -->
+<!--================= FEATURES ================= -->
 
 <section id="features">
 
